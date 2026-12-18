@@ -1723,5 +1723,22 @@ namespace ShareX.ScreenCaptureLib
             MenuTextAnimation.Text = text;
             MenuTextAnimation.Start();
         }
+
+        internal void DisposeToolbar()
+        {
+            if (menuForm != null)
+            {
+                menuForm.Shown -= MenuForm_Shown;
+                menuForm.KeyDown -= MenuForm_KeyDown;
+                menuForm.KeyUp -= MenuForm_KeyUp;
+                menuForm.LocationChanged -= MenuForm_LocationChanged;
+                menuForm.GotFocus -= MenuForm_GotFocus;
+                menuForm.LostFocus -= MenuForm_LostFocus;
+                menuForm.Dispose();
+                menuForm = null;
+            }
+
+            tsMain = null;
+        }
     }
 }

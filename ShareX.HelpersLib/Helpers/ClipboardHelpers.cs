@@ -133,29 +133,6 @@ namespace ShareX.HelpersLib
 
         private static bool CopyImageDefault(Image img)
         {
-            IDataObject dataObject = new DataObject();
-            dataObject.SetData(DataFormats.Bitmap, true, img);
-
-            return CopyData(dataObject);
-        }
-
-        private static bool CopyImageDefaultFillBackground(Image img, Color background)
-        {
-            using (Bitmap bmp = img.CreateEmptyBitmap(PixelFormat.Format24bppRgb))
-            using (Graphics g = Graphics.FromImage(bmp))
-            {
-                g.Clear(background);
-                g.DrawImage(img, 0, 0, img.Width, img.Height);
-
-                IDataObject dataObject = new DataObject();
-                dataObject.SetData(DataFormats.Bitmap, true, bmp);
-
-                return CopyData(dataObject);
-            }
-        }
-
-        private static bool CopyImageAlternative(Image img)
-        {
             using (MemoryStream msPNG = new MemoryStream())
             using (MemoryStream msBMP = new MemoryStream())
             using (MemoryStream msDIB = new MemoryStream())
@@ -173,21 +150,24 @@ namespace ShareX.HelpersLib
             }
         }
 
+        private static bool CopyImageDefaultFillBackground(Image img, Color background)
+        {
+            using (Bitmap bmp = img.CreateEmptyBitmap(PixelFormat.Format24bppRgb))
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.Clear(background);
+                g.DrawImage(img, 0, 0, img.Width, img.Height);
+
+                return CopyImageDefault(bmp);
+            }
+        }
+
         private static bool CopyImageAlternative2(Image img, string fileName = null)
         {
-            using (Bitmap bmpNonTransparent = img.CreateEmptyBitmap(PixelFormat.Format24bppRgb))
             using (MemoryStream msPNG = new MemoryStream())
             using (MemoryStream msDIB = new MemoryStream())
             {
                 IDataObject dataObject = new DataObject();
-
-                using (Graphics g = Graphics.FromImage(bmpNonTransparent))
-                {
-                    g.Clear(Color.White);
-                    g.DrawImage(img, 0, 0, img.Width, img.Height);
-                }
-
-                dataObject.SetData(DataFormats.Bitmap, true, bmpNonTransparent);
 
                 img.Save(msPNG, ImageFormat.Png);
                 dataObject.SetData(FORMAT_PNG, false, msPNG);

@@ -39,6 +39,25 @@ namespace ShareX
     {
         public static bool IsRecording { get; private set; }
 
+        private const int NvencMinWidth = 145;
+        private const int NvencMinHeight = 49;
+
+        private static FFmpegOptions GetRecordingFFmpegOptions(FFmpegOptions configuredOptions, Rectangle captureArea)
+        {
+            bool isNvenc = configuredOptions.VideoCodec == FFmpegVideoCodec.h264_nvenc || configuredOptions.VideoCodec == FFmpegVideoCodec.hevc_nvenc;
+
+            if (isNvenc && (captureArea.Width < NvencMinWidth || captureArea.Height < NvencMinHeight))
+            {
+                FFmpegOptions fallbackOptions = configuredOptions.Clone();
+                fallbackOptions.VideoCodec = FFmpegVideoCodec.libx264;
+                DebugHelper.WriteLine("Capture region {0}x{1} is below NVENC minimum {2}x{3}; using libx264 for this recording.",
+                    captureArea.Width, captureArea.Height, NvencMinWidth, NvencMinHeight);
+                return fallbackOptions;
+            }
+
+            return configuredOptions;
+        }
+
         private static ScreenRecorder screenRecorder;
         private static ScreenRecordForm recordForm;
 
@@ -266,7 +285,7 @@ namespace ShareX
                             {
                                 IsRecording = true,
                                 IsLossless = taskSettings.CaptureSettings.ScreenRecordTwoPassEncoding,
-                                FFmpeg = taskSettings.CaptureSettings.FFmpegOptions,
+                                FFmpeg = GetRecordingFFmpegOptions(taskSettings.CaptureSettings.FFmpegOptions, captureRectangle),
                                 FPS = fps,
                                 Duration = duration,
                                 OutputPath = path,

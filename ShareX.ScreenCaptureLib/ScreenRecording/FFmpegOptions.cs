@@ -79,6 +79,11 @@ namespace ShareX.ScreenCaptureLib
             }
         }
 
+        public FFmpegOptions Clone()
+        {
+            return (FFmpegOptions)MemberwiseClone();
+        }
+
         public string Extension
         {
             get

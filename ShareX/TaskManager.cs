@@ -44,12 +44,48 @@ namespace ShareX
         public static RecentTaskManager RecentManager { get; } = new RecentTaskManager();
         public static bool IsBusy => Tasks.Count > 0 && Tasks.Any(task => task.IsBusy);
 
+        private const int MaxTaskListCount = 100;
+
         private static int lastIconStatus = -1;
+
+        private static void TrimTaskList()
+        {
+            int removeCount = Tasks.Count - (MaxTaskListCount - 1);
+
+            if (removeCount <= 0)
+            {
+                return;
+            }
+
+            WorkerTask[] removable = Tasks.Where(x => !x.IsWorking).Take(removeCount).ToArray();
+
+            if (removable.Length == 0)
+            {
+                return;
+            }
+
+            foreach (WorkerTask task in removable)
+            {
+                task.Stop();
+                Tasks.Remove(task);
+                TaskListView.RemoveItem(task);
+            }
+
+            TaskThumbnailView.RemovePanels(removable);
+
+            foreach (WorkerTask task in removable)
+            {
+                task.Dispose();
+            }
+
+            UpdateMainFormTip();
+        }
 
         public static void Start(WorkerTask task)
         {
             if (task != null)
             {
+                TrimTaskList();
                 Tasks.Add(task);
                 UpdateMainFormTip();
 

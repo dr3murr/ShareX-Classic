@@ -205,16 +205,25 @@ namespace ShareX
 
         public void RemovePanel(WorkerTask task)
         {
-            TaskThumbnailPanel panel = FindPanel(task);
+            RemovePanels(new[] { task });
+        }
 
-            if (panel != null)
+        public void RemovePanels(IEnumerable<WorkerTask> tasks)
+        {
+            foreach (WorkerTask task in tasks)
             {
-                Panels.Remove(panel);
-                SelectedPanels.Remove(panel);
-                flpMain.Controls.Remove(panel);
-                panel.Dispose();
-                UpdateScrollBar();
+                TaskThumbnailPanel panel = FindPanel(task);
+
+                if (panel != null)
+                {
+                    Panels.Remove(panel);
+                    SelectedPanels.Remove(panel);
+                    flpMain.Controls.Remove(panel);
+                    panel.Dispose();
+                }
             }
+
+            UpdateScrollBar();
         }
 
         public TaskThumbnailPanel FindPanel(WorkerTask task)
